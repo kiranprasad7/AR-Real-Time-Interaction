@@ -1,0 +1,65 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class ChangeChild : MonoBehaviour
+{
+    public GameObject oxygenImageTarget;
+    private Renderer myRenderer;
+    private Transform originalParent;
+    private Transform oxygenTransform;
+    private Camera mainCamera;
+
+    private void Start()
+    {
+        myRenderer = GetComponent<Renderer>();
+        originalParent = transform.parent;
+        mainCamera = Camera.main;
+    }
+
+    private void Update()
+    {
+        Vector3 myPosition = transform.position;
+        Vector3 imageTargetPosition = oxygenImageTarget.transform.position;
+        float distance = Vector3.Distance(myPosition, imageTargetPosition);
+        bool oxygenVisible = IsObjectVisible(oxygenTransform);
+
+        if (oxygenVisible && distance < 0.46f)
+        {
+            SetRendererColor(Color.red);
+            SetParent(oxygenImageTarget.transform);
+        }
+        else
+        {
+            SetRendererColor(Color.yellow);
+            SetParent(originalParent);
+        }
+    }
+
+    private bool IsObjectVisible(Transform objectTransform)
+    {
+        if (objectTransform == null)
+        {
+            return false;
+        }
+
+        Vector3 screenPoint = mainCamera.WorldToViewportPoint(objectTransform.position);
+
+        return screenPoint.z > 0 && IsInsideScreenBounds(screenPoint);
+    }
+
+    private bool IsInsideScreenBounds(Vector3 screenPoint)
+    {
+        return screenPoint.x > 0 && screenPoint.x < 1 && screenPoint.y > 0 && screenPoint.y < 1;
+    }
+
+    private void SetRendererColor(Color color)
+    {
+        myRenderer.material.color = color;
+    }
+
+    private void SetParent(Transform newParent)
+    {
+        transform.parent = newParent;
+    }
+}
